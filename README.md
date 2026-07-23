@@ -1,15 +1,8 @@
 # SIAKAD - Sistem Informasi Akademik
 
-Aplikasi desktop **SIAKAD** berbasis Java Swing + MariaDB/MySQL untuk mengelola data akademik (Admin, Dosen, Mahasiswa).
-
-**Pengembang:** Hanif Dwy Putra S (10125905)  
-**Universitas:** Universitas Komputer Indonesia  
-**Mata Kuliah:** Pemrograman Berorientasi Objek (PBO)  
-**Dosen Pengampu:** Donny Reza, M.Kom
-
 ---
 
-## Persyaratan
+## Requirments
 
 - **Java JDK 17** atau lebih baru ([download](https://adoptium.net/))
 - **Apache Maven** ([download](https://maven.apache.org/download.cgi))
@@ -20,22 +13,16 @@ Aplikasi desktop **SIAKAD** berbasis Java Swing + MariaDB/MySQL untuk mengelola 
 
 ## Setup Database
 
-Pilih salah satu metode di bawah ini:
+Pilih salah satu option di bawah ini:
 
-### Opsi A — Docker (Mudah)
+### Docker
 
 ```bash
-# 1. Jalankan container MariaDB
 docker compose up -d
-
-# 2. Database otomatis terisi dari database.sql
-# Tunggu beberapa detik, lalu verifikasi
 docker exec siakad-db mariadb -u siakad_user -psiakad_pass siakad -e "SELECT COUNT(*) FROM users;"
 ```
 
-Hasil: **16 users** (1 admin + 5 dosen + 10 mahasiswa).
-
-### Opsi B — XAMPP (Manual)
+### XAMPP
 
 1. Buka **XAMPP Control Panel** → Start **Apache** dan **MySQL**.
 2. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`) atau terminal.
@@ -50,14 +37,9 @@ Hasil: **16 users** (1 admin + 5 dosen + 10 mahasiswa).
 mysql -u root -p < src/main/resources/database.sql
 ```
 
-4. Data default sudah termasuk:
-   - 10 mahasiswa, 5 dosen, 17 mata kuliah
-   - 12 kelas, 27 enrollment, 20 nilai
-   - 16 akun user (admin + dosen + mahasiswa)
-
 ---
 
-## Cara Menjalankan Aplikasi
+## Run Applications
 
 ### Via IntelliJ IDEA
 
@@ -70,19 +52,14 @@ mysql -u root -p < src/main/resources/database.sql
 ### Via Terminal / Command Line
 
 ```bash
-# 1. Compile project
 mvn clean package
-
-# 2. Jalankan JAR (pastikan database sudah running)
 mvn exec:java -Dexec.mainClass="id.hanifu.Main"
-
-# Atau langsung jalankan JAR
 java -jar target/siakad-swing-1.0.0.jar
 ```
 
 ---
 
-## Akun Default untuk Testing
+## Akun Default untuk Testing (Dummy)
 
 | Role | Username | Password | Keterangan |
 |------|----------|----------|-----------|
@@ -137,14 +114,3 @@ siakad-swing/
 | **Mahasiswa** | Profil, KRS/Jadwal, KHS + IP, Status Akademik |
 
 ---
-
-## Troubleshooting
-
-**"Gagal terhubung ke database"**
-- Docker: pastikan container running → `docker compose ps`
-- XAMPP: pastikan MySQL sudah Start di XAMPP Control Panel
-- Cek kredensial di `DatabaseConnection.java` (sesuaikan user/pass jika berbeda)
-
-**Port 3306 sudah dipakai**
-- Docker: ganti port di `docker-compose.yml` (misal `3307:3306`)
-- Update `DatabaseConnection.java` dengan port baru
