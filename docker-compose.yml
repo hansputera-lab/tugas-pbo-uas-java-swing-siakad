@@ -1,0 +1,18 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: siakad-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: siakad
+      MARIADB_USER: siakad_user
+      MARIADB_PASSWORD: siakad_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./src/main/resources/database.sql:/docker-entrypoint-initdb.d/database.sql
+      - siakad_data:/var/lib/mysql
+
+volumes:
+  siakad_data:
