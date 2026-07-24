@@ -1,6 +1,7 @@
 target/
 *.class
 *.jar
+!dist/siakad-swing-1.0.0.jar
 *.log
 .idea/
 *.iml
@@ -10,3 +11,6 @@ target/
 .vscode/
 .settings/
 .DS_Store
+build-exe.sh
+dependency-reduced-pom.xml
+dist/runtime/jrt-fs.jar

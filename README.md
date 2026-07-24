@@ -52,9 +52,20 @@ mysql -u root -p < src/main/resources/database.sql
 ### Via Terminal / Command Line
 
 ```bash
-mvn clean package
-mvn exec:java -Dexec.mainClass="id.hanifu.Main"
+mvn clean package -Dlaunch4j.skip=true
 java -jar target/siakad-swing-1.0.0.jar
+```
+
+### Via File Manager
+
+**Windows (portable, tanpa install Java):**
+Buka folder `dist/`, double-click `SIAKAD.exe` — runtime Java 17 sudah dibundel di `runtime/`.
+
+**macOS:** Double-click `dist/SIAKAD-1.0.dmg` → drag ke Applications.
+
+**Linux / macOS (via terminal):**
+```bash
+java -jar dist/siakad-swing-1.0.0.jar
 ```
 
 ---
@@ -68,6 +79,64 @@ java -jar target/siakad-swing-1.0.0.jar
 | **Dosen 2** | `198502152011021002` | `dosen123` | Dr. Rina Wijayanti, M.T. (SI) |
 | **Mahasiswa 1** | `24060121130001` | `mahasiswa123` | Ahmad Fauzi (Informatika, 2021) |
 | **Mahasiswa 2** | `24060121130002` | `mahasiswa123` | Budi Santoso (Informatika, 2021) |
+
+---
+
+## Build from Source
+
+### Build .jar
+
+```bash
+mvn clean package -Dlaunch4j.skip=true
+# Hasil: target/siakad-swing-1.0.0.jar (5.1 MB)
+```
+
+### Build SIAKAD.exe (portable, bundled JRE, via Docker)
+
+```bash
+docker run --rm -v "$PWD:/workspace" -w /workspace \
+  maven:3.9-eclipse-temurin-17 bash -c '
+  set -ex
+  apt-get update -qq && apt-get install -y -qq unzip mingw-w64
+
+  # Build fat jar
+  mvn clean package -DskipTests -Dlaunch4j.skip=true -q
+
+  # Download Windows JDK jmods
+  wget -q "https://github.com/adoptium/temurin17-binaries/releases/download/\
+jdk-17.0.12%2B7/OpenJDK17U-jdk_x64_windows_hotspot_17.0.12_7.zip" -O /tmp/jdk.zip
+  unzip -j -q /tmp/jdk.zip "*/jmods/*" -d /tmp/jmods
+
+  # jlink minimal Windows JRE
+  jlink --module-path /tmp/jmods \
+    --add-modules java.base,java.desktop,java.sql,java.management,\
+java.naming,jdk.crypto.ec,jdk.crypto.cryptoki,java.sql.rowset \
+    --output /tmp/jre --compress=2 --no-header-files --no-man-pages
+
+  # Compile launcher
+  x86_64-w64-mingw32-gcc -Os -s -o /workspace/dist/SIAKAD.exe \
+    /workspace/src/main/resources/launcher.c -lcomctl32
+
+  # Build portable folder
+  mkdir -p /workspace/dist/runtime
+  cp /workspace/dist/SIAKAD.exe /workspace/dist/
+  cp target/siakad-swing-1.0.0.jar /workspace/dist/
+  cp -r /tmp/jre/* /workspace/dist/runtime/
+  rm -f /workspace/dist/runtime/bin/keytool.exe /workspace/dist/runtime/bin/rmiregistry.exe
+  '
+# Hasil: dist/ (55 MB) — portable, tanpa perlu Java di sistem
+```
+
+### Build .dmg (macOS native)
+
+```bash
+mvn clean package -Dlaunch4j.skip=true && \
+jpackage --input target --name SIAKAD --main-jar siakad-swing-1.0.0.jar \
+  --main-class id.hanifu.Main --type dmg --java-options "-Dfile.encoding=UTF-8" \
+  --mac-package-name SIAKAD --mac-package-identifier id.hanifu.siakad \
+  --vendor "Hanif Dwy Putra S (10125905)" --copyright "2026 Hanif Dwy Putra S" \
+  --dest dist
+```
 
 ---
 
@@ -98,8 +167,13 @@ siakad-swing/
 │       ├── AdminDashboard.java, DosenDashboard.java
 │       ├── MahasiswaDashboard.java
 │       └── *FormDialog.java (5 files)
+├── dist/                           # Siap pakai
+│   ├── SIAKAD.exe                  # Launcher (40 KB)
+│   ├── siakad-swing-1.0.0.jar      # Aplikasi (5 MB)
+│   └── runtime/                    # Bundled JRE 17 (50 MB)
 └── src/main/resources/
-    └── database.sql                 # Schema + sample data
+    ├── database.sql                 # Schema + sample data
+    └── launcher.c                   # C wrapper untuk Windows
 ```
 
 ---
